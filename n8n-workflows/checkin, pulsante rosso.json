@@ -1,0 +1,192 @@
+{
+  "name": "checkin, pulsante rosso",
+  "nodes": [
+    {
+      "parameters": {
+        "tableId": "checkins",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "person_id",
+              "fieldValue": "={{ $json.body.user_id || $json.body.person_id }}"
+            },
+            {
+              "fieldId": "day",
+              "fieldValue": "={{ $now.toISODate() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e6bc3c25-d692-40ef-b929-f139e7809242",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "nTR1vaEMKYtJ3Bkl",
+          "name": "Supabase account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"day\": \"{{ $now.toISODate() }}\",\n  \"message\": \"Check-in registrato\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "dde03b49-75f4-4550-9e10-397c00c99e80",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "checkin",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "64470d56-7cdf-4d70-a9ec-30befaddba48",
+      "name": "checkin",
+      "webhookId": "1d66def7-2b55-4037-bd1c-d2ad070991de"
+    },
+    {
+      "parameters": {
+        "tableId": "requests",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $json.body.user_id || $json.body.person_id }}"
+            },
+            {
+              "fieldId": "notes",
+              "fieldValue": "={{ $json.body.notes || \"Richiesta di aiuto urgente\" }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        240,
+        208
+      ],
+      "id": "1b966770-37cf-4975-adb5-4b0cf2885a04",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "nTR1vaEMKYtJ3Bkl",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"request_id\": {{ $json.id }},\n  \"message\": \"Richiesta inviata ai tuoi vicini sentinella\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        208
+      ],
+      "id": "9c291c40-2be2-4fc0-a40a-7ca30b3527bf",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "request",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        208
+      ],
+      "id": "cc74dfe5-df28-4fd6-a650-42723114e553",
+      "name": "pulsanterosso",
+      "webhookId": "6bebe35c-bc8b-4d2e-8477-5e1122e56693"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "checkin": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pulsanterosso": {
+      "main": [
+        [
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "70fb7b8c-31be-4a72-945d-c18c5756c98f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7db25274d0cc196e332ce29c896783426c9ae3babf0a0f93d46aaa2de99a8478"
+  },
+  "nodeGroups": [],
+  "id": "sS6R7h0IrMHfLOV7",
+  "tags": []
+}

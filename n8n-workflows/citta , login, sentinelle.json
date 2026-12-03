@@ -1,0 +1,375 @@
+{
+  "name": "citta , login, sentinelle",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "cities",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e6d1a158-a6d8-471e-9087-645ed0f080c1",
+      "name": "getCities",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        32
+      ],
+      "webhookId": "4ff2f40e-d9ba-4ec9-baa4-ed3c1b69ac01"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "cities",
+        "returnAll": true
+      },
+      "id": "bd09a72b-6998-4ae8-92cd-0fd7ff2faead",
+      "name": "Get many rows",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        32
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "nTR1vaEMKYtJ3Bkl",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "id": "f481e1f2-ad57-47de-b65c-4f873e3bb46c",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "login",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "2ca10d29-13ef-41bd-ba1a-a1de96659ac9",
+      "name": "login",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        352
+      ],
+      "webhookId": "65db501f-b0f8-4905-b660-db2d0243347e"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "persons",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "contact",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.email }}"
+            },
+            {
+              "keyName": "password",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.password }}"
+            }
+          ]
+        }
+      },
+      "id": "34183243-5053-47fa-b615-e8689d4aa23f",
+      "name": "Get many rows1",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        352
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "nTR1vaEMKYtJ3Bkl",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4cc71be5-84d0-4311-8bc1-75ab1843810f",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3207475d-3f76-41f4-9036-600f496b6b2e",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        544,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"authenticated\": true,\n  \"user\": {\n    \"id\": {{ $json.id }},\n    \"name\": \"{{ $json.name }}\",\n    \"surname\": \"{{ $json.surname }}\",\n    \"city_id\": {{ $json.city_id }}\n  }\n}",
+        "options": {}
+      },
+      "id": "c9d65bd4-d10a-4029-b555-935f8cdc57d1",
+      "name": "Respond to Webhook1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        768,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"authenticated\": false,\n  \"error\": \"Email o password errati\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "97974ad3-a09f-4f14-8969-62a5c230b0c3",
+      "name": "Respond to Webhook2",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        768,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "path": "sentinelle",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        784
+      ],
+      "id": "1f0ae920-e29e-4bd3-8445-71d8a97019c2",
+      "name": "sentinelle",
+      "webhookId": "36c42632-8263-4313-9441-f2b5f127ec06"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "person_angioletti",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "person_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.query.user_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        784
+      ],
+      "id": "1f0bf42b-9726-4f29-81a7-ec069ad38614",
+      "name": "getSentinelle",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "nTR1vaEMKYtJ3Bkl",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "persons",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.angioletto_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        544,
+        784
+      ],
+      "id": "8019c348-ac9f-4324-a73f-c15a17072611",
+      "name": "Get a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "nTR1vaEMKYtJ3Bkl",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        768,
+        784
+      ],
+      "id": "6d83a865-bd4f-4f9e-9fe7-df60eeb58bcb",
+      "name": "Respond to Webhook3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "getCities": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "login": {
+      "main": [
+        [
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sentinelle": {
+      "main": [
+        [
+          {
+            "node": "getSentinelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getSentinelle": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "23900ce7-35ef-4203-bfd4-bc98c0bae7c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7db25274d0cc196e332ce29c896783426c9ae3babf0a0f93d46aaa2de99a8478"
+  },
+  "nodeGroups": [],
+  "id": "BfVDuDgahME1vDp3",
+  "tags": []
+}
